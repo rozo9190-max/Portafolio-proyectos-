@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Calzado de Álex</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#eef1f4;--caja:#fff;--tinta:#182647;--suave:#5b6680;--mostaza:#f2b023;--linea:#d5dae3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--fondo:#10182c;--caja:#1a2440;--tinta:#eef1f8;--suave:#a9b3cc;--linea:#303c5e;color-scheme:dark}}
+:root[data-theme=dark]{--fondo:#10182c;--caja:#1a2440;--tinta:#eef1f8;--suave:#a9b3cc;--linea:#303c5e;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 5%;background:var(--caja);border-bottom:1px solid var(--linea)}
+.logo{font-weight:800;font-size:1.15rem}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:1px solid var(--linea);background:var(--caja);color:var(--tinta);border-radius:6px;padding:8px 14px}
+.principal{background:var(--mostaza);border-color:var(--mostaza);color:#182647;font-weight:700}
+.hero{padding:48px 5% 24px}
+.hero h1{font-size:clamp(2.4rem,9vw,5.5rem);font-weight:800;max-width:12ch}
+.hero p{color:var(--suave);margin-top:12px;max-width:45ch}
+main,footer{padding:16px 5% 40px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filtros [aria-pressed=true]{background:var(--tinta);color:var(--fondo)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+article{background:var(--caja);border:1px solid var(--linea);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+article .foto{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e3e7ee;border-radius:4px}
+.vacia{display:grid;place-items:center;color:#4a5570;font-weight:700}
+.precio{font-weight:700;font-size:1.2rem}
+article .fila{display:flex;gap:8px;margin-top:auto}
+select{font:inherit;background:var(--caja);color:var(--tinta);border:1px solid var(--linea);border-radius:6px;padding:6px}
+article button{flex:1}
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(400px,100%);border:0;background:var(--caja);color:var(--tinta);padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#0008}
+.item{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--linea)}
+.item button{padding:2px 10px}
+footer{border-top:4px solid var(--mostaza);background:var(--caja)}
+footer p{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#inicio">El Calzado de Álex</a>
+  <nav><a href="#contacto">Contacto</a> <button id="abrir" class="principal">Carrito (<span id="num">0</span>)</button></nav>
+</header>
+<section class="hero" id="inicio">
+  <h1>Zapatos que caminan contigo</h1>
+  <p>Zapatos y zapatillas originales. Elige tu talla, arma tu carrito y haz el pedido.</p>
+</section>
+<main>
+  <div class="filtros" id="filtros"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer id="contacto">
+  <h2>Contacto</h2>
+  <div id="datos"></div>
+</footer>
+<dialog id="carro" aria-label="Carrito">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Tu carrito</h2><button id="cerrar">Cerrar</button></div>
+  <div id="lista"></div>
+  <p class="precio" style="margin:16px 0">Total: <span id="total"></span></p>
+  <button id="pedir" class="principal" style="width:100%">Pedir por WhatsApp</button>
+  <p id="aviso" role="status" style="margin-top:8px"></p>
+</dialog>
+<script>
+// ===== EDITA AQUÍ TUS DATOS =====
+const CONTACTO = {
+  whatsapp: "",   // ej: "573001234567" (57 + número)
+  correo: "",
+  direccion: "",
+  instagram: ""
+};
+// Para usar fotos propias, agrega  foto:"data:image/..."  o una ruta en tu hosting
+const PRODUCTOS = [
+  {id:1, nombre:"Zapatilla urbana", tipo:"Zapatillas", precio:189900, color:"#d9483b"},
+  {id:2, nombre:"Zapatilla deportiva", tipo:"Zapatillas", precio:249900, color:"#2f6fdb"},
+  {id:3, nombre:"Zapato formal de cuero", tipo:"Formales", precio:279900, color:"#4a2c20"},
+  {id:4, nombre:"Mocasín clásico", tipo:"Formales", precio:219900, color:"#a4561f"},
+  {id:5, nombre:"Bota de montaña", tipo:"Botas", precio:329900, color:"#8a6a2f"},
+  {id:6, nombre:"Botín negro", tipo:"Botas", precio:259900, color:"#2b2b33"},
+  {id:7, nombre:"Tacón elegante", tipo:"Tacones", precio:169900, color:"#b01e5a"},
+  {id:8, nombre:"Sandalia de verano", tipo:"Sandalias", precio:89900, color:"#168a7a"}
+];
+// =================================
+const FORMAS = {
+  Zapatillas:'<path d="M25 95V55q20-8 35 6l25-16q25 30 68 37 27 6 24 25H25z"/><path fill="#fff" stroke="#182647" d="M22 105h157q-2 17-20 17H30q-10 0-8-17z"/><path stroke="#fff" stroke-width="5" d="M82 60l14 12M94 52l14 14M108 66l12 10"/>',
+  Formales:'<path d="M28 108V68q22-6 40 4l22-8q20 24 58 27 32 4 30 22H28z"/><path fill="#1b1410" d="M26 113h154v8H62v7H26z"/>',
+  Botas:'<path d="M48 25h50l4 57q18 14 48 18 24 4 24 20H48z"/><path fill="#1b1410" d="M44 120h132v13h-18v-6h-12v6H44z"/><path stroke="#fff" stroke-width="4" d="M80 40h18M81 55h18M82 70h18"/>',
+  Tacones:'<path d="M35 55q30 38 62 40l45 12q28 5 34 20h-55L80 102q-15-7-27-3l-5 36h-8z"/>',
+  Sandalias:'<path fill="#8a6a4a" d="M25 108q70-10 150 3 8 17-12 19H35q-18-3-10-22z"/><path fill="none" stroke="currentColor" stroke-width="13" d="M55 106q10-40 40 0M105 108q22-45 45 0"/>'
+};
+const $ = id => document.getElementById(id);
+const COP = n => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem("carritoAlex")) || []; } catch {}
+
+const imagen = p => p.foto
+  ? `<img class="foto" src="${p.foto}" alt="${p.nombre}">`
+  : `<div class="foto vacia">Por actualizar</div>`;
+
+function catalogo(tipo="Todos"){
+  $("filtros").innerHTML = ["Todos",...Object.keys(FORMAS)].map(t=>`<button data-tipo="${t}" aria-pressed="${t===tipo}">${t}</button>`).join("");
+  $("grid").innerHTML = PRODUCTOS.filter(p=>tipo==="Todos"||p.tipo===tipo).map(p=>`
+    <article>${imagen(p)}<h3>${p.nombre}</h3><span class="precio">${COP(p.precio)}</span>
+    <div class="fila"><select id="t${p.id}" aria-label="Talla">${[35,36,37,38,39,40,41,42,43,44].map(t=>`<option value="${t}" ${t===39?"selected":""}>Talla ${t}</option>`).join("")}</select>
+    <button class="principal" data-add="${p.id}">Agregar</button></div></article>`).join("");
+}
+
+function pintar(){
+  try { localStorage.setItem("carritoAlex",JSON.stringify(carrito)); } catch {}
+  let total = 0, num = 0;
+  $("lista").innerHTML = carrito.map((c,i)=>{
+    const p = PRODUCTOS.find(p=>p.id===c.id);
+    total += p.precio*c.cant; num += c.cant;
+    return `<div class="item"><div>${p.nombre}<br><small>Talla ${c.talla}, ${COP(p.precio*c.cant)}</small></div>
+    <div><button data-i="${i}" data-d="-1" aria-label="Quitar uno">−</button> ${c.cant} <button data-i="${i}" data-d="1" aria-label="Sumar uno">+</button></div></div>`;
+  }).join("") || "<p>Tu carrito está vacío. Agrega un par del catálogo.</p>";
+  $("total").textContent = COP(total);
+  $("num").textContent = num;
+  $("aviso").textContent = "";
+}
+
+document.addEventListener("click",e=>{
+  const b = e.target.closest("button");
+  if(!b) return;
+  const d = b.dataset;
+  if(d.tipo) catalogo(d.tipo);
+  if(d.add){
+    const id = +d.add, talla = $("t"+id).value;
+    const c = carrito.find(c=>c.id===id && c.talla===talla);
+    c ? c.cant++ : carrito.push({id,talla,cant:1});
+    pintar(); b.textContent="Agregado";
+    setTimeout(()=>b.textContent="Agregar",900);
+  }
+  if(d.d){
+    carrito[d.i].cant += +d.d;
+    if(carrito[d.i].cant<1) carrito.splice(d.i,1);
+    pintar();
+  }
+});
+$("abrir").onclick = ()=>$("carro").showModal();
+$("cerrar").onclick = ()=>$("carro").close();
+$("pedir").onclick = ()=>{
+  if(!carrito.length) return $("aviso").textContent="Agrega al menos un producto.";
+  if(!CONTACTO.whatsapp) return $("aviso").textContent="La tienda aún no ha configurado su número de WhatsApp.";
+  const lineas = carrito.map(c=>{const p=PRODUCTOS.find(p=>p.id===c.id);return `${c.cant} x ${p.nombre}, talla ${c.talla}`;});
+  const msg = `Hola, quiero pedir:\n${lineas.join("\n")}\nTotal: ${$("total").textContent}`;
+  window.open(`https://wa.me/${CONTACTO.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+};
+$("datos").innerHTML = [["WhatsApp","whatsapp"],["Correo","correo"],["Dirección","direccion"],["Instagram","instagram"]]
+  .map(([n,k])=>`<p><b>${n}:</b> ${CONTACTO[k]||"Por actualizar"}</p>`).join("");
+catalogo(); pintar();
+</script>
+</body>
+</html>
